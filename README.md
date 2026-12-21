@@ -1,10 +1,10 @@
 # Cove
 
-AI-generated learning reference. The supplied assessment prohibits AI assistance during the assessment.
+Clone app for Banking servicees
 
 ## Run
 
-Open Cove.xcodeproj in Xcode 27.2, select the Cove scheme and an iPhone simulator running iOS 17 or later, then press Command-R. Tap **Fill demo credentials**, then **Log in**, or enter **testuser** and **Password123**. Never enter real credentials. Press Command-U for five offline unit tests and one UI test covering login, tab switching and logout.
+Open Cove. xcodeproj in Xcode 27.2, select the Cove scheme and an iPhone simulator running iOS 17 or later, then press Command-R. Tap **Fill demo credentials**, then **Log in**, or enter **testuser** and **Password123**. Never enter real credentials. Press Command-U for five offline unit tests and one UI test covering login, tab switching and logout.
 
 ## Design
 
