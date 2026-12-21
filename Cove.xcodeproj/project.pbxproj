@@ -7,14 +7,14 @@
 	objects = {
 
 /* Begin PBXContainerItemProxy section */
-		AAAAAAAAAAAAAAAAAAAAAAA5 /* PBXContainerItemProxy */ = {
+		AAAAAAAAAAAAAAAAAAAAAA15 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = AAAAAAAAAAAAAAAAAAAAAAA1 /* Project object */;
 			proxyType = 1;
 			remoteGlobalIDString = AAAAAAAAAAAAAAAAAAAAAA20;
 			remoteInfo = Cove;
 		};
-		AAAAAAAAAAAAAAAAAAAAAA15 /* PBXContainerItemProxy */ = {
+		AAAAAAAAAAAAAAAAAAAAAAA5 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = AAAAAAAAAAAAAAAAAAAAAAA1 /* Project object */;
 			proxyType = 1;
@@ -223,15 +223,15 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
-		AAAAAAAAAAAAAAAAAAAAAAA4 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = AAAAAAAAAAAAAAAAAAAAAA20 /* Cove */;
-			targetProxy = AAAAAAAAAAAAAAAAAAAAAAA5 /* PBXContainerItemProxy */;
-		};
 		AAAAAAAAAAAAAAAAAAAAAA14 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = AAAAAAAAAAAAAAAAAAAAAA20 /* Cove */;
 			targetProxy = AAAAAAAAAAAAAAAAAAAAAA15 /* PBXContainerItemProxy */;
+		};
+		AAAAAAAAAAAAAAAAAAAAAAA4 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = AAAAAAAAAAAAAAAAAAAAAA20 /* Cove */;
+			targetProxy = AAAAAAAAAAAAAAAAAAAAAAA5 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -273,6 +273,7 @@
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = iphoneos;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = 1;
@@ -363,17 +364,6 @@
 			};
 			name = Debug;
 		};
-		AAAAAAAAAAAAAAAAAAAAAA47 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CLANG_ENABLE_OBJC_WEAK = YES;
-				GENERATE_INFOPLIST_FILE = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = org.example.CoveUITestsDemo;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				TEST_TARGET_NAME = Cove;
-			};
-			name = Debug;
-		};
 		AAAAAAAAAAAAAAAAAAAAAA38 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -385,6 +375,17 @@
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Cove.app/Cove";
 			};
 			name = Release;
+		};
+		AAAAAAAAAAAAAAAAAAAAAA47 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = org.example.CoveUITestsDemo;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_TARGET_NAME = Cove;
+			};
+			name = Debug;
 		};
 		AAAAAAAAAAAAAAAAAAAAAA48 /* Release */ = {
 			isa = XCBuildConfiguration;
