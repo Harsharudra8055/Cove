@@ -10,11 +10,12 @@ struct LoginView: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 24) {
+            VStack(spacing: 18) {
                 Wordmark().font(.largeTitle).foregroundStyle(.white)
-                    .padding(.vertical, 36)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.leading, 6).padding(.top, 22).padding(.bottom, 48)
                 VStack(alignment: .leading, spacing: 20) {
-                    Text("Welcome back").font(.title.bold())
+                    Text("Welcome back").font(.title.bold()).accessibilityAddTraits(.isHeader)
                     field("Username or ID", symbol: "person", active: focus == .username) {
                         TextField("Enter username or ID", text: $username)
                             .focused($focus, equals: .username)
@@ -31,12 +32,15 @@ struct LoginView: View {
                         Text(error.localizedDescription).foregroundStyle(.red).font(.callout)
                     }
                     Button(action: login) {
-                        Label("Log in", systemImage: "arrow.right")
+                        HStack(spacing: 10) {
+                            Text("Log in")
+                            Image(systemName: "arrow.right").accessibilityHidden(true)
+                        }
                             .font(.headline).frame(maxWidth: .infinity, minHeight: 52)
                             .background(Color.lagoon, in: RoundedRectangle(cornerRadius: 16))
                             .foregroundStyle(.white)
                     }
-                    Divider()
+
                     switch model.directory {
                     case .idle, .loading:
                         ProgressView("Loading demo users…").frame(maxWidth: .infinity)
@@ -56,17 +60,21 @@ struct LoginView: View {
                                 }
                             }
                         } label: {
-                            Label("Choose demo user", systemImage: "person.2")
+                            HStack(spacing: 8) {
+                                Text("Choose demo user")
+                                Image(systemName: "chevron.down").font(.caption.bold()).accessibilityHidden(true)
+                            }
                                 .font(.headline)
                                 .frame(maxWidth: .infinity, minHeight: 48)
-                                .background(Color.mint.opacity(0.13), in: RoundedRectangle(cornerRadius: 14))
+                                .background(Color.mint.opacity(0.12), in: RoundedRectangle(cornerRadius: 16))
                         }
                     }
                 }
                 .padding(24).panel()
-                VStack(spacing: 6) {
-                    Text("Demo login · testuser").font(.subheadline.bold())
-                    Text(CustomerModel.demoPassword).font(.callout.monospaced())
+                VStack(spacing: 5) {
+                    Text("Demo credentials").font(.footnote.weight(.medium))
+                    Text("testuser  /  " + CustomerModel.demoPassword)
+                        .font(.subheadline.monospaced()).foregroundStyle(.primary)
                 }
                 .foregroundStyle(.secondary).multilineTextAlignment(.center)
             }
@@ -74,12 +82,15 @@ struct LoginView: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .background {
-            GeometryReader { proxy in
-                Tide().frame(height: max(290, proxy.size.height * 0.39))
+            VStack(spacing: 0) {
+                Tide().frame(height: 242)
+                Spacer(minLength: 0)
             }.ignoresSafeArea()
         }
-        .background(Color(.systemGroupedBackground))
-        .onChange(of: model.directory) { error = nil }
+        .background(Color.page)
+        .onChange(of: model.directory) {
+            if error == .loading || error == .unavailable { error = nil }
+        }
         .onChange(of: username) { error = nil }
         .onChange(of: password) { error = nil }
     }
@@ -94,8 +105,8 @@ struct LoginView: View {
                     .autocorrectionDisabled().frame(minHeight: 52)
             }
             .padding(.horizontal, 14)
-            .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 14))
-            .overlay(RoundedRectangle(cornerRadius: 14).stroke(active ? Color.accentColor : .clear))
+            .background(Color.page, in: RoundedRectangle(cornerRadius: 14))
+            .overlay(RoundedRectangle(cornerRadius: 14).stroke(active ? Color.lagoon : Color.secondary.opacity(0.2), lineWidth: active ? 2 : 1))
         }
     }
 

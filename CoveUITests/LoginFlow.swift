@@ -7,6 +7,9 @@ final class LoginFlow: XCTestCase {
         let fill = app.buttons["Choose demo user"]
         XCTAssertTrue(fill.waitForExistence(timeout: 12))
         capture("Login")
+        XCTAssertFalse(app.tabBars.firstMatch.exists)
+        app.buttons["Log in"].tap()
+        XCTAssertTrue(app.staticTexts["Enter your username or ID."].waitForExistence(timeout: 5))
         fill.tap()
         app.buttons["10 · Sam.Jones"].tap()
         XCTAssertEqual(app.textFields.firstMatch.value as? String, "Sam.Jones")
@@ -32,6 +35,7 @@ final class LoginFlow: XCTestCase {
             XCTAssertTrue(button.isSelected)
         }
         XCTAssertTrue(app.staticTexts["sam@example.org"].waitForExistence(timeout: 5))
+        capture("Profile")
         app.buttons["Log out"].tap()
         XCTAssertTrue(fill.waitForExistence(timeout: 10))
     }

@@ -38,3 +38,5 @@ Enter a username (case insensitive) or numeric ID with the shared mock password 
 XCTest uses an injected fake for model tests. The UI test launches the Debug app with `-fixtureUsers` for deterministic login, profile, navigation, privacy and logout checks. A normal run uses the live API. No third-party packages are required.
 
 JSONPlaceholder supplies public profiles only. All profiles share the same sample accounts and demo password. No passwords or sessions are saved. Payments and Cards are placeholders. The simulator build is for iPhone in portrait orientation. Physical devices require a signing team and an available bundle ID.
+
+See the [verification checklist](CHECKLIST.md) for the requirements, test coverage and manual checks.

@@ -8,38 +8,24 @@ struct BankingTabs: View {
         TabView {
             NavigationStack {
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 22) {
+                    VStack(alignment: .leading, spacing: 20) {
                         HStack {
-                            Wordmark().font(.title.bold())
+                            Wordmark().font(.title2).foregroundStyle(.tint)
                             Spacer()
-                            Button {
-                                hidden.toggle()
-                            } label: {
-                                Image(systemName: hidden ? "eye.slash" : "eye")
-                                    .frame(width: 44, height: 44)
-                                    .background(.mint.opacity(0.14), in: Circle())
+                            if case .loaded(let user) = model.profile {
+                                Initials(customer: user)
                             }
-                            .accessibilityLabel(hidden ? "Show balances" : "Hide balances")
                         }
                         CustomerPanel(model: model)
-                        BalancePanel(title: "Current & savings", amount: total, hidden: hidden)
-                        Text("Your accounts").font(.title3.bold())
-                        VStack(spacing: 0) {
-                            ForEach(Account.samples) { account in
-                                if account.id != Account.samples.first?.id { Divider() }
-                                NavigationLink {
-                                    AccountDetail(account: account, hidden: hidden)
-                                } label: {
-                                    AccountRow(account: account, hidden: hidden)
-                                }
-                                .buttonStyle(.plain)
-                            }
+                        BalancePanel(title: "Current & savings", amount: total, hidden: $hidden)
+                        VStack(alignment: .leading, spacing: 12) {
+                            Text("Your accounts").font(.title3.bold()).accessibilityAddTraits(.isHeader)
+                            accounts
                         }
-                        .padding(.horizontal, 16).panel().padding(.top, -10)
                     }
-                    .padding(20)
+                    .padding(.horizontal, 20).padding(.vertical, 14)
                 }
-                .background(Color(.systemGroupedBackground))
+                .background(Color.page)
                 .refreshable { await model.load(refresh: true) }
             }
             .tabItem { Label("Home", systemImage: "house.fill") }
@@ -61,11 +47,26 @@ struct BankingTabs: View {
                         }
                     }.padding(20)
                 }
-                .background(Color(.systemGroupedBackground))
+                .background(Color.page)
                 .navigationTitle("Profile")
             }
             .tabItem { Label("Profile", systemImage: "person.fill") }
         }
+    }
+
+    private var accounts: some View {
+        VStack(spacing: 0) {
+            ForEach(Account.samples) { account in
+                if account.id != Account.samples.first?.id { Divider().padding(.leading, 54) }
+                NavigationLink {
+                    AccountDetail(account: account, hidden: $hidden)
+                } label: {
+                    AccountRow(account: account, hidden: hidden)
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(.horizontal, 16).panel()
     }
 
     private var total: String {
@@ -73,15 +74,32 @@ struct BankingTabs: View {
     }
 
     private func placeholder(_ title: String, symbol: String, message: String) -> some View {
-        VStack(spacing: 14) {
-            Image(systemName: symbol).font(.largeTitle).foregroundStyle(.tint)
-                .frame(width: 88, height: 88).background(.mint.opacity(0.14), in: Circle())
-            Text(title).font(.title.bold())
-            Text(message).foregroundStyle(.secondary).multilineTextAlignment(.center)
+        ScrollView {
+            VStack(spacing: 16) {
+                Image(systemName: symbol).font(.largeTitle).foregroundStyle(.tint)
+                    .frame(width: 88, height: 88).background(.mint.opacity(0.14), in: Circle())
+                    .accessibilityHidden(true)
+                Text(title).font(.title.bold()).accessibilityAddTraits(.isHeader)
+                Text(message).foregroundStyle(.secondary).multilineTextAlignment(.center)
+            }
+            .padding(28).frame(maxWidth: .infinity)
+            .containerRelativeFrame(.vertical) { size, _ in size * 0.9 }
         }
-        .padding(24).frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color(.systemGroupedBackground))
+        .background(Color.page)
         .tabItem { Label(title, systemImage: symbol) }
+    }
+}
+
+private struct Initials: View {
+    let customer: Customer
+
+    var body: some View {
+        let words = customer.name.split(separator: " ")
+        let letters = [words.first, words.count > 1 ? words.last : nil].compactMap { $0?.first }
+        Text(String(letters).uppercased()).font(.subheadline.bold()).foregroundStyle(.tint)
+            .minimumScaleFactor(0.6).lineLimit(1)
+            .frame(width: 42, height: 42).background(.mint.opacity(0.17), in: Circle())
+            .accessibilityHidden(true)
     }
 }
 
@@ -94,21 +112,29 @@ private struct CustomerPanel: View {
         case .idle, .loading:
             ProgressView("Loading customer…").frame(maxWidth: .infinity)
         case .loaded(let customer):
-            VStack(alignment: .leading, spacing: 6) {
-                Text(profile ? "Account holder" : "Welcome back").foregroundStyle(.secondary)
-                Text(customer.name).font(.title2.bold())
-                if profile { Text("Customer ID · \(customer.id)").font(.subheadline) }
-                ViewThatFits(in: .horizontal) {
-                    HStack {
-                        Text("@" + customer.username)
-                        Text("·")
-                        Text(customer.email)
-                    }.fixedSize()
-                    VStack(alignment: .leading) {
-                        Text("@" + customer.username)
-                        Text(customer.email)
+            if profile {
+                VStack(alignment: .leading, spacing: 18) {
+                    HStack(spacing: 14) {
+                        Initials(customer: customer)
+                        Text(customer.name).font(.title2.bold())
                     }
-                }.font(.subheadline).foregroundStyle(.secondary)
+                    Divider()
+                    detail("Username", value: "@" + customer.username)
+                    detail("Email", value: customer.email)
+                    detail("Customer ID", value: String(customer.id))
+                }
+            } else {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Welcome back").font(.subheadline).foregroundStyle(.secondary)
+                    Text(customer.name).font(.title.bold()).accessibilityAddTraits(.isHeader)
+                    ViewThatFits(in: .horizontal) {
+                        Text("@" + customer.username + "  ·  " + customer.email).fixedSize()
+                        VStack(alignment: .leading) {
+                            Text("@" + customer.username)
+                            Text(customer.email)
+                        }
+                    }.font(.subheadline).foregroundStyle(.secondary)
+                }
             }
         case .failed:
             VStack(alignment: .leading, spacing: 10) {
@@ -118,84 +144,11 @@ private struct CustomerPanel: View {
             }
         }
     }
-}
 
-private struct BalancePanel: View {
-    let title: String
-    let amount: String
-    let hidden: Bool
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(title).font(.subheadline.weight(.medium)).foregroundStyle(Color.seafoam)
-            Text(hidden ? "••••••" : amount).font(.largeTitle.bold()).monospacedDigit()
-                .accessibilityLabel(hidden ? "Balance hidden" : amount)
-            Text("Available balance").font(.footnote)
-        }
-        .foregroundStyle(.white)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(24)
-        .background { Tide().clipShape(RoundedRectangle(cornerRadius: 24)) }
-    }
-}
-
-private struct AccountRow: View {
-    let account: Account
-    let hidden: Bool
-
-    var body: some View {
-        HStack(spacing: 10) {
-            Image(systemName: account.symbol).font(.headline).foregroundStyle(.tint)
-                .frame(width: 40, height: 40).background(.mint.opacity(0.14), in: Circle())
-            ViewThatFits(in: .horizontal) {
-                HStack {
-                    identity.fixedSize()
-                    Spacer()
-                    amount.fixedSize()
-                }
-                VStack(alignment: .leading, spacing: 6) {
-                    identity
-                    amount
-                }
-            }
-            Spacer(minLength: 0)
-            Image(systemName: "chevron.right").font(.caption.bold()).foregroundStyle(.tertiary)
-        }
-        .padding(.vertical, 17).contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
-    }
-
-    private var amount: some View {
-        Text(hidden ? "••••" : account.amount).font(.subheadline.bold()).monospacedDigit()
-            .accessibilityLabel(hidden ? "Balance hidden" : account.amount)
-    }
-
-    private var identity: some View {
+    private func detail(_ label: String, value: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(account.type).font(.subheadline.weight(.semibold))
-            Text("•••• " + account.suffix).font(.footnote).foregroundStyle(.secondary)
-                .accessibilityLabel("Ending in " + account.suffix.map(String.init).joined(separator: " "))
+            Text(label).font(.subheadline).foregroundStyle(.secondary)
+            Text(value).font(.body.weight(.medium)).textSelection(.enabled)
         }
-    }
-}
-
-private struct AccountDetail: View {
-    let account: Account
-    let hidden: Bool
-
-    var body: some View {
-        ScrollView {
-            VStack(spacing: 20) {
-                BalancePanel(title: account.type, amount: account.amount, hidden: hidden)
-                VStack(spacing: 16) {
-                    LabeledContent("Number", value: "•••• " + account.suffix)
-                    Divider()
-                    LabeledContent("Currency", value: "GBP (£)")
-                }.padding(20).panel()
-            }.padding(20)
-        }
-        .background(Color(.systemGroupedBackground))
-        .navigationTitle("Account details")
-        .navigationBarTitleDisplayMode(.inline)
     }
 }
