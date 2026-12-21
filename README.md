@@ -1,6 +1,6 @@
 # Cove
 
-Clone app for Banking servicees
+Clone app for Banking services
 
 ## Run
 
