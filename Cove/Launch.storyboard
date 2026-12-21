@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="23000" useTraitCollections="YES" colorMatched="YES" targetRuntime="iOS.CocoaTouch" useAutolayout="YES" launchScreen="YES" initialViewController="vc1-aa-111">
+<device id="retina6_1" orientation="portrait" appearance="light"/>
+<dependencies><deployment identifier="iOS"/><plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="23000"/></dependencies>
+<scenes><scene sceneID="sc1-aa-111"><objects>
+<viewController id="vc1-aa-111" sceneMemberID="viewController"><view key="view" id="v11-aa-111">
+<rect key="frame" x="0" y="0" width="393" height="852"/>
+<subviews><label text="Cove" translatesAutoresizingMaskIntoConstraints="NO" id="lbl-aa-111">
+<rect key="frame" x="140" y="400" width="113" height="52"/>
+<fontDescription key="fontDescription" type="boldSystem" pointSize="44"/>
+<color key="textColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+</label></subviews>
+<color key="backgroundColor" red="0.03" green="0.18" blue="0.22" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+<constraints><constraint firstItem="lbl-aa-111" firstAttribute="centerX" secondItem="v11-aa-111" secondAttribute="centerX" id="cx1-aa-111"/><constraint firstItem="lbl-aa-111" firstAttribute="centerY" secondItem="v11-aa-111" secondAttribute="centerY" id="cy1-aa-111"/></constraints>
+</view></viewController><placeholder placeholderIdentifier="IBFirstResponder" id="fr1-aa-111" sceneMemberID="firstResponder"/>
+</objects></scene></scenes></document>
