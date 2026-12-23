@@ -1,3 +1,4 @@
+import CoveDomain
 import SwiftUI
 
 struct BalancePanel: View {
@@ -82,7 +83,7 @@ struct AccountRow: View {
     private var identity: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(account.type).font(.subheadline.weight(.semibold))
-            Text("•••• " + account.suffix).font(.footnote.monospacedDigit()).foregroundStyle(.secondary)
+            Text(account.maskedNumber).font(.footnote.monospacedDigit()).foregroundStyle(.secondary)
                 .accessibilityLabel("Ending in " + account.suffix.map(String.init).joined(separator: " "))
         }
     }
@@ -97,7 +98,7 @@ struct AccountDetail: View {
             VStack(spacing: 20) {
                 BalancePanel(title: account.type, amount: account.amount, hidden: $hidden)
                 VStack(spacing: 16) {
-                    LabeledContent("Number", value: "•••• " + account.suffix)
+                    LabeledContent("Number", value: account.maskedNumber)
                     Divider()
                     LabeledContent("Currency", value: "GBP (£)")
                 }.padding(20).panel()
@@ -110,6 +111,8 @@ struct AccountDetail: View {
 }
 
 extension Account {
+    var maskedNumber: String { "**** " + suffix }
+
     var type: String {
         switch kind {
         case .current: "Current Account"

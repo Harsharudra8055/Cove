@@ -1,8 +1,9 @@
+import CoveDomain
 import Foundation
 import Observation
 
-extension LoginError: LocalizedError {
-    var errorDescription: String? {
+extension LoginError {
+    var message: String {
         switch self {
         case .missingUsername: "Enter your username or ID."
         case .missingPassword: "Enter your password."

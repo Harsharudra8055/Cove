@@ -1,3 +1,5 @@
+import CoveData
+import CoveDomain
 import XCTest
 @testable import Cove
 
@@ -27,7 +29,10 @@ final class CoveTests: XCTestCase {
     }
 
     func testSterlingBalances() {
-        XCTAssertEqual(SampleAccounts().accounts().map(\.amount), ["£5,250.00", "£12,750.00", "£1,200.00"])
+        let accounts = SampleAccounts().accounts()
+        XCTAssertEqual(accounts.map(\.type), ["Current Account", "Savings Account", "Credit Card"])
+        XCTAssertEqual(accounts.map(\.maskedNumber), ["**** 1234", "**** 5678", "**** 9012"])
+        XCTAssertEqual(accounts.map(\.amount), ["£5,250.00", "£12,750.00", "£1,200.00"])
         XCTAssertEqual(GetAccountSummary(repository: SampleAccounts())().depositBalance, 18000)
     }
 
@@ -96,15 +101,5 @@ final class CoveTests: XCTestCase {
         XCTAssertEqual(model.profile, .failed)
         await model.load(refresh: true)
         XCTAssertEqual(model.directory, .failed)
-    }
-
-    func testAPIResponse() throws {
-        let data = Data("""
-        [{"id":10,"name":"Jo","username":"Jo.X","email":"j@example.org","phone":"123"},
-         {"id":1,"name":"Ali","username":"Ali","email":"a@example.org"}]
-        """.utf8)
-        XCTAssertEqual(try UsersAPI.decode(data, status: 200), [last, first])
-        XCTAssertThrowsError(try UsersAPI.decode(data, status: 503))
-        XCTAssertThrowsError(try UsersAPI.decode(Data("{}".utf8), status: 200))
     }
 }

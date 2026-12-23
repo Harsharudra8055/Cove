@@ -6,6 +6,10 @@
 	objectVersion = 71;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		BBBBBBBBBBBBBBBBBBBBBBB3 /* CoveCore in Frameworks */ = {isa = PBXBuildFile; productRef = BBBBBBBBBBBBBBBBBBBBBBB2 /* CoveCore */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
 		AAAAAAAAAAAAAAAAAAAAAA15 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -27,6 +31,7 @@
 		AAAAAAAAAAAAAAAAAAAAAA22 /* Cove.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; path = Cove.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		AAAAAAAAAAAAAAAAAAAAAA32 /* CoveTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; path = CoveTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		AAAAAAAAAAAAAAAAAAAAAA42 /* CoveUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; path = CoveUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		BBBBBBBBBBBBBBBBBBBBBBB4 /* CoveCore */ = {isa = PBXFileReference; lastKnownFileType = folder; path = CoveCore; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -40,6 +45,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				BBBBBBBBBBBBBBBBBBBBBBB3 /* CoveCore in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -63,6 +69,7 @@
 		AAAAAAAAAAAAAAAAAAAAAAA2 = {
 			isa = PBXGroup;
 			children = (
+				BBBBBBBBBBBBBBBBBBBBBBB4 /* CoveCore */,
 				AAAAAAAAAAAAAAAAAAAAAA21 /* Cove */,
 				AAAAAAAAAAAAAAAAAAAAAA31 /* CoveTests */,
 				AAAAAAAAAAAAAAAAAAAAAA41 /* CoveUITests */,
@@ -99,6 +106,9 @@
 				AAAAAAAAAAAAAAAAAAAAAA21 /* Cove */,
 			);
 			name = Cove;
+			packageProductDependencies = (
+				BBBBBBBBBBBBBBBBBBBBBBB2 /* CoveCore */,
+			);
 			productName = Cove;
 			productReference = AAAAAAAAAAAAAAAAAAAAAA22 /* Cove.app */;
 			productType = "com.apple.product-type.application";
@@ -163,6 +173,9 @@
 				Base,
 			);
 			mainGroup = AAAAAAAAAAAAAAAAAAAAAAA2;
+			packageReferences = (
+				BBBBBBBBBBBBBBBBBBBBBBB1 /* XCLocalSwiftPackageReference "CoveCore" */,
+			);
 			productRefGroup = AAAAAAAAAAAAAAAAAAAAAAA3 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -323,13 +336,13 @@
 		AAAAAAAAAAAAAAAAAAAAAA27 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_OBJC_WEAK = YES;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.business";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchStoryboardName = Launch;
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = org.example.CoveDemo;
@@ -340,13 +353,13 @@
 		AAAAAAAAAAAAAAAAAAAAAA28 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_OBJC_WEAK = YES;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.business";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchStoryboardName = Launch;
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = org.example.CoveDemo;
@@ -440,6 +453,21 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		BBBBBBBBBBBBBBBBBBBBBBB1 /* XCLocalSwiftPackageReference "CoveCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = CoveCore;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		BBBBBBBBBBBBBBBBBBBBBBB2 /* CoveCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = BBBBBBBBBBBBBBBBBBBBBBB1 /* XCLocalSwiftPackageReference "CoveCore" */;
+			productName = CoveCore;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = AAAAAAAAAAAAAAAAAAAAAAA1 /* Project object */;
 }

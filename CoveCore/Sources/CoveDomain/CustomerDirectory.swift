@@ -1,14 +1,18 @@
 import Foundation
 
-protocol CustomerRepository: Sendable {
+public protocol CustomerRepository: Sendable {
     func fetch() async throws -> [Customer]
 }
 
-struct LoadCustomers: Sendable {
-    enum Failure: Error { case emptyDirectory, duplicateID }
-    let repository: any CustomerRepository
+public struct LoadCustomers: Sendable {
+    public enum Failure: Error { case emptyDirectory, duplicateID }
+    private let repository: any CustomerRepository
 
-    func callAsFunction() async throws -> [Customer] {
+    public init(repository: any CustomerRepository) {
+        self.repository = repository
+    }
+
+    public func callAsFunction() async throws -> [Customer] {
         let users = try await repository.fetch()
         guard !users.isEmpty else { throw Failure.emptyDirectory }
         guard Set(users.map(\.id)).count == users.count else { throw Failure.duplicateID }
@@ -16,18 +20,22 @@ struct LoadCustomers: Sendable {
     }
 }
 
-enum LoginError: Error, Equatable {
+public enum LoginError: Error, Equatable {
     case missingUsername, missingPassword, invalidCredentials, loading, unavailable
 }
 
-struct SignIn {
-    enum Directory {
+public struct SignIn {
+    public enum Directory {
         case pending, unavailable, ready([Customer])
     }
 
-    let demoPassword: String
+    public let demoPassword: String
 
-    func callAsFunction(username: String, password: String, directory: Directory) throws(LoginError) -> Customer.ID {
+    public init(demoPassword: String) {
+        self.demoPassword = demoPassword
+    }
+
+    public func callAsFunction(username: String, password: String, directory: Directory) throws(LoginError) -> Customer.ID {
         let input = username.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         guard !input.isEmpty else { throw .missingUsername }
         guard !password.isEmpty else { throw .missingPassword }

@@ -1,3 +1,4 @@
+import CoveDomain
 import SwiftUI
 
 struct LoginView: View {
@@ -29,7 +30,7 @@ struct LoginView: View {
                             .onSubmit(login)
                     }
                     if let error {
-                        Text(error.localizedDescription).foregroundStyle(.red).font(.callout)
+                        Text(error.message).foregroundStyle(.red).font(.callout)
                     }
                     Button(action: login) {
                         HStack(spacing: 10) {

@@ -1,3 +1,5 @@
+import CoveData
+import CoveDomain
 import SwiftUI
 
 @main
@@ -37,16 +39,27 @@ private enum AppServices {
 
     static var customers: any CustomerRepository {
         #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-fixtureUsers") { return FixtureUsers() }
+        let arguments = ProcessInfo.processInfo.arguments
+        if arguments.contains("-fixtureUsers") {
+            return FixtureUsers(failFirst: arguments.contains("-failFirstRequest"))
+        }
         #endif
         return UsersAPI()
     }
 }
 
 #if DEBUG
-private struct FixtureUsers: CustomerRepository {
+private actor FixtureUsers: CustomerRepository {
+    private var shouldFail: Bool
+
+    init(failFirst: Bool) { shouldFail = failFirst }
+
     func fetch() async throws -> [Customer] {
-        [Customer(id: 1, name: "Alex Lee", username: "Alex", email: "alex@example.org"),
+        if shouldFail {
+            shouldFail = false
+            throw URLError(.notConnectedToInternet)
+        }
+        return [Customer(id: 1, name: "Alex Lee", username: "Alex", email: "alex@example.org"),
          Customer(id: 10, name: "Sam Jones", username: "Sam.Jones", email: "sam@example.org")]
     }
 }

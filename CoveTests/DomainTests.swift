@@ -1,3 +1,4 @@
+import CoveDomain
 import XCTest
 @testable import Cove
 

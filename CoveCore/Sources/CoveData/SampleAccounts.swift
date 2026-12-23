@@ -1,5 +1,9 @@
-struct SampleAccounts: AccountRepository {
-    func accounts() -> [Account] {
+import CoveDomain
+
+public struct SampleAccounts: AccountRepository {
+    public init() {}
+
+    public func accounts() -> [Account] {
         [
             Account(id: "current", kind: .current, suffix: "1234", balance: 5250),
             Account(id: "savings", kind: .savings, suffix: "5678", balance: 12750),
