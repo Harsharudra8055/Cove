@@ -1,9 +1,7 @@
 import Foundation
 import Observation
 
-enum LoginError: LocalizedError, Equatable {
-    case missingUsername, missingPassword, invalidCredentials, loading, unavailable
-
+extension LoginError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .missingUsername: "Enter your username or ID."
@@ -20,14 +18,18 @@ enum LoadState<Value: Equatable>: Equatable {
 }
 
 @MainActor @Observable
-final class CustomerModel {
-    static let demoPassword = "Password123"
+final class SessionViewModel {
+    private let signIn: SignIn
+    private let loadCustomers: LoadCustomers
+    let summary: AccountSummary
+    var demoPassword: String { signIn.demoPassword }
     private(set) var directory: LoadState<[Customer]> = .idle
-    private(set) var customerID: Int?
-    private let service: any CustomerService
+    private(set) var customerID: Customer.ID?
 
-    init(service: any CustomerService) {
-        self.service = service
+    init(signIn: SignIn, loadCustomers: LoadCustomers, getSummary: GetAccountSummary) {
+        self.signIn = signIn
+        self.loadCustomers = loadCustomers
+        self.summary = getSummary()
     }
 
     // Match the selected ID on every refresh, even when response order changes.
@@ -44,25 +46,16 @@ final class CustomerModel {
     }
 
     func login(username: String, password: String) -> LoginError? {
-        let input = username.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        guard !input.isEmpty else { return .missingUsername }
-        guard !password.isEmpty else { return .missingPassword }
-        guard password == Self.demoPassword else { return .invalidCredentials }
-
-        // The original mock account remains usable during an outage.
-        if input == "testuser" {
-            customerID = 1
-            return nil
+        let available: SignIn.Directory = switch directory {
+        case .idle, .loading: .pending
+        case .failed: .unavailable
+        case .loaded(let users): .ready(users)
         }
-        switch directory {
-        case .idle, .loading: return .loading
-        case .failed: return .unavailable
-        case .loaded(let users):
-            guard let user = users.first(where: {
-                String($0.id) == input || $0.username.lowercased() == input
-            }) else { return .invalidCredentials }
-            customerID = user.id
+        do {
+            customerID = try signIn(username: username, password: password, directory: available)
             return nil
+        } catch {
+            return error
         }
     }
 
@@ -75,9 +68,9 @@ final class CustomerModel {
         let previous = directory
         directory = .loading
         do {
-            let users = try await service.fetch()
+            let users = try await loadCustomers()
             try Task.checkCancellation()
-            directory = users.isEmpty ? .failed : .loaded(users)
+            directory = .loaded(users)
         } catch {
             directory = Task.isCancelled ? previous : .failed
         }

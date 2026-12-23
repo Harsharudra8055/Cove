@@ -1,6 +1,6 @@
 # Cove verification checklist
 
-This is an AI-generated learning project. The original assessment prohibits AI assistance, so the project does not satisfy its independent-work rule.
+This AI-assisted implementation follows the revised brief and uses Clean Architecture with MVVM.
 
 ## Core flows
 
@@ -23,12 +23,12 @@ This is an AI-generated learning project. The original assessment prohibits AI a
 
 ## Technical checks
 
-Open Cove.xcodeproj, select the Cove scheme and an iPhone simulator, then press Command-U. The suite includes eight XCTest unit tests and one XCUITest. The UI test uses a Debug-only directory fixture. Normal launches use the public endpoint.
+Open Cove.xcodeproj, select the Cove scheme and an iPhone simulator, then press Command-U. The suite includes twelve XCTest unit tests and one XCUITest. The UI test uses a Debug-only directory fixture. Normal launches use the public endpoint.
 
-The SwiftUI presentation layer uses CustomerModel for observable state, initializer injection for CustomerService, and URLSession with async/await for transport. The README covers setup, decisions, demo identities and limitations. Source is shared on the private api-reference branch.
+The domain owns the business rules and repository protocols. Test the boundary from the project root with `swiftc -swift-version 6 -typecheck Cove/Domain/*.swift`. DomainTests verifies injected balances, username matching, directory order and duplicate rejection. CoveTests covers session state, recovery, API response handling and GBP formatting. See the README for the dependency flow.
 
 ## Verification environment
 
 - iPhone 17 simulator, iOS 26.2, Xcode 27.2. The UI flow was exercised in light mode at the standard text size and dark mode at Extra Extra Large. Scroll Home to reach the final account when using larger text.
-- Separate live smoke check with the app’s UsersAPI and CustomerModel verified all ten returned usernames and their numeric IDs. The checked-in test suite works offline.
+- Separate live smoke check with the app’s UsersAPI and SessionViewModel verified all ten returned usernames and their numeric IDs. The checked-in test suite works offline.
 - Release build verified for the simulator. Physical-device signing and App Store distribution are outside the demo.

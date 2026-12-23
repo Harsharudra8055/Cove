@@ -2,11 +2,11 @@
 
 Cove is a SwiftUI retail banking demo for iPhone.
 
-AI-generated learning reference. The supplied assessment prohibits AI assistance during the assessment.
+AI-assisted implementation of the revised Clean Architecture and MVVM brief.
 
 ## Run
 
-Open Cove.xcodeproj in Xcode 27.2, select the Cove scheme and an iPhone simulator running iOS 17 or later, then press Command-R. Tap **Choose demo user**, select a profile, then **Log in**, or enter **testuser** and **Password123**. Never enter real credentials. Press Command-U for eight offline unit tests and one UI test covering login, balance privacy, account details, tab switching and logout.
+Open Cove.xcodeproj in Xcode 27.2, select the Cove scheme and an iPhone simulator running iOS 17 or later, then press Command-R. Tap **Choose demo user**, select a profile, then **Log in**, or enter **testuser** and **Password123**. Never enter real credentials. Press Command-U for twelve offline unit tests and one UI test covering login, balance privacy, account details, tab switching and logout.
 
 ## Demo users
 
@@ -25,13 +25,20 @@ Enter a username (case insensitive) or numeric ID with the shared mock password 
 | 9 | `Delphine` | Glenna Reichert |
 | 10 | `Moriah.Stanton` | Clementina DuBuque |
 
-## How it works
+## Clean Architecture with MVVM
 
-- The launch storyboard shows the Cove wordmark until SwiftUI is ready. Login appears immediately and starts loading the public directory. No launch timer or external dependency is required.
-- SwiftUI views handle presentation, focus and navigation. An observable, main-actor CustomerModel owns loading, validation and the selected customer ID. One instance per window serves Login, Home and Profile. Logging out discards the selection, tab state and navigation history.
-- UsersAPI implements CustomerService using URLSession and async/await. It sends a public GET to [JSONPlaceholder /users](https://jsonplaceholder.typicode.com/users) and decodes id, username, name and email. The model reuses the in-memory directory across tabs. Refresh fetches a new list and resolves the same ID. A missing profile never falls back to someone else.
-- If loading fails, retry or use testuser to see sample accounts offline. Home supports pull-to-refresh. Use the eye button to hide amounts, tap an account for details and use Profile to log out.
-- Accounts use local Decimal values formatted as GBP. Current (£5,250.00) and savings (£12,750.00) total £18,000.00. The £1,200.00 credit card balance is separate. Only the last four digits of each number are stored.
+One iOS application target keeps the project easy to run. The four source folders separate responsibilities. Domain has no dependency on SwiftUI, URLSession, JSON or the other layers.
+
+| Folder | Responsibility |
+|---|---|
+| [Domain](Cove/Domain) | Customer and account models, repository protocols and three use cases. SignIn validates mock credentials. LoadCustomers orders profiles and rejects duplicate IDs. GetAccountSummary excludes credit from the deposit total. |
+| [Data](Cove/Data) | UsersAPI uses URLSession with async/await for GET [/users](https://jsonplaceholder.typicode.com/users). It checks the HTTP status and maps JSON to domain customers. SampleAccounts supplies the three local GBP accounts. |
+| [Presentation](Cove/Presentation) | SwiftUI views render observable SessionViewModel state on the main actor. The view model calls use cases. TabView and NavigationStack share the session and keep navigation local to the signed-in screens. |
+| [App](Cove/App) | CoveApp connects repositories to use cases and injects them into the view model. The Debug UI test can substitute a deterministic directory. |
+
+The system launch screen shows the wordmark without a timer. Login loads the directory once. Tab changes reuse it. Pull down on Home to refresh or use Retry after a failure. Refresh looks up the same ID even when the server changes the order. The testuser alias still works offline.
+
+Tap an account to see its masked number and balance. The eye hides amounts across Home and details. The current and savings balances total £18,000.00. The £1,200.00 credit card balance is separate. Log out in Profile to clear the selected ID and reset navigation.
 
 ## Tests and limitations
 

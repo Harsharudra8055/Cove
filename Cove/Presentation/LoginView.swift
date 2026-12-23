@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct LoginView: View {
-    let model: CustomerModel
+    let model: SessionViewModel
     @State private var username = ""
     @State private var password = ""
     @State private var error: LoginError?
@@ -54,7 +54,7 @@ struct LoginView: View {
                             ForEach(users) { user in
                                 Button("\(user.id) · \(user.username)") {
                                     username = user.username
-                                    password = CustomerModel.demoPassword
+                                    password = model.demoPassword
                                     focus = nil
                                     error = nil
                                 }
@@ -73,7 +73,7 @@ struct LoginView: View {
                 .padding(24).panel()
                 VStack(spacing: 5) {
                     Text("Demo credentials").font(.footnote.weight(.medium))
-                    Text("testuser  /  " + CustomerModel.demoPassword)
+                    Text("testuser  /  " + model.demoPassword)
                         .font(.subheadline.monospaced()).foregroundStyle(.primary)
                 }
                 .foregroundStyle(.secondary).multilineTextAlignment(.center)

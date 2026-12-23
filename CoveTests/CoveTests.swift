@@ -1,7 +1,7 @@
 import XCTest
 @testable import Cove
 
-private actor StubService: CustomerService {
+private actor StubService: CustomerRepository {
     private(set) var calls = 0
     private let responses: [[Customer]?]
 
@@ -20,13 +20,19 @@ final class CoveTests: XCTestCase {
     private let first = Customer(id: 1, name: "Ali", username: "Ali", email: "a@example.org")
     private let last = Customer(id: 10, name: "Jo", username: "Jo.X", email: "j@example.org")
 
+    @MainActor private func session(service: any CustomerRepository) -> SessionViewModel {
+        SessionViewModel(signIn: SignIn(demoPassword: "Password123"),
+                         loadCustomers: LoadCustomers(repository: service),
+                         getSummary: GetAccountSummary(repository: SampleAccounts()))
+    }
+
     func testSterlingBalances() {
-        XCTAssertEqual(Account.samples.map(\.amount), ["£5,250.00", "£12,750.00", "£1,200.00"])
-        XCTAssertEqual(Account.deposits.reduce(0) { $0 + $1.balance }, 18000)
+        XCTAssertEqual(SampleAccounts().accounts().map(\.amount), ["£5,250.00", "£12,750.00", "£1,200.00"])
+        XCTAssertEqual(GetAccountSummary(repository: SampleAccounts())().depositBalance, 18000)
     }
 
     @MainActor func testOriginalLoginWorksBeforeRequestCompletes() async {
-        let model = CustomerModel(service: StubService([[last, first]]))
+        let model = session(service: StubService([[last, first]]))
         XCTAssertNil(model.login(username: "testuser", password: "Password123"))
         XCTAssertEqual(model.customerID, 1)
         await model.load()
@@ -34,7 +40,7 @@ final class CoveTests: XCTestCase {
     }
 
     @MainActor func testInvalidLoginNeverOpensSession() async {
-        let model = CustomerModel(service: StubService([[first]]))
+        let model = session(service: StubService([[first]]))
         XCTAssertEqual(model.login(username: " ", password: "x"), .missingUsername)
         XCTAssertEqual(model.login(username: "Ali", password: ""), .missingPassword)
         XCTAssertEqual(model.login(username: "testuser", password: "wrong"), .invalidCredentials)
@@ -45,7 +51,7 @@ final class CoveTests: XCTestCase {
     }
 
     @MainActor func testAPINamesIDsAndLogout() async {
-        let model = CustomerModel(service: StubService([[last, first]]))
+        let model = session(service: StubService([[last, first]]))
         await model.load()
         for user in [last, first] {
             for input in [String(user.id), "  " + user.username.uppercased()] {
@@ -60,7 +66,7 @@ final class CoveTests: XCTestCase {
 
     @MainActor func testReuseAndExplicitRefresh() async {
         let service = StubService([[first, last], [last, first]])
-        let model = CustomerModel(service: service)
+        let model = session(service: service)
         await model.load()
         XCTAssertNil(model.login(username: "10", password: "Password123"))
         await model.load()
@@ -73,7 +79,7 @@ final class CoveTests: XCTestCase {
     }
 
     @MainActor func testOfflineLoginAndRetry() async {
-        let model = CustomerModel(service: StubService([nil, [first]]))
+        let model = session(service: StubService([nil, [first]]))
         await model.load()
         XCTAssertEqual(model.login(username: "Ali", password: "Password123"), .unavailable)
         XCTAssertNil(model.login(username: "testuser", password: "Password123"))
@@ -83,7 +89,7 @@ final class CoveTests: XCTestCase {
     }
 
     @MainActor func testMissingCustomerNeverFallsBackToAnotherUser() async {
-        let model = CustomerModel(service: StubService([[last], [first], []]))
+        let model = session(service: StubService([[last], [first], []]))
         await model.load()
         XCTAssertNil(model.login(username: "10", password: "Password123"))
         await model.load(refresh: true)
@@ -97,7 +103,7 @@ final class CoveTests: XCTestCase {
         [{"id":10,"name":"Jo","username":"Jo.X","email":"j@example.org","phone":"123"},
          {"id":1,"name":"Ali","username":"Ali","email":"a@example.org"}]
         """.utf8)
-        XCTAssertEqual(try UsersAPI.decode(data, status: 200), [first, last])
+        XCTAssertEqual(try UsersAPI.decode(data, status: 200), [last, first])
         XCTAssertThrowsError(try UsersAPI.decode(data, status: 503))
         XCTAssertThrowsError(try UsersAPI.decode(Data("{}".utf8), status: 200))
     }

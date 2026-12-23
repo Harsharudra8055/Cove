@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct BankingTabs: View {
-    let model: CustomerModel
+    let model: SessionViewModel
     @State private var hidden = false
 
     var body: some View {
@@ -56,8 +56,8 @@ struct BankingTabs: View {
 
     private var accounts: some View {
         VStack(spacing: 0) {
-            ForEach(Account.samples) { account in
-                if account.id != Account.samples.first?.id { Divider().padding(.leading, 54) }
+            ForEach(model.summary.accounts) { account in
+                if account.id != model.summary.accounts.first?.id { Divider().padding(.leading, 54) }
                 NavigationLink {
                     AccountDetail(account: account, hidden: $hidden)
                 } label: {
@@ -70,7 +70,7 @@ struct BankingTabs: View {
     }
 
     private var total: String {
-        Account.sterling(Account.deposits.reduce(0) { $0 + $1.balance })
+        Account.sterling(model.summary.depositBalance)
     }
 
     private func placeholder(_ title: String, symbol: String, message: String) -> some View {
@@ -104,7 +104,7 @@ private struct Initials: View {
 }
 
 private struct CustomerPanel: View {
-    let model: CustomerModel
+    let model: SessionViewModel
     var profile = false
 
     var body: some View {

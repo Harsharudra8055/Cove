@@ -41,10 +41,10 @@ struct AccountRow: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     private var iconColor: Color {
-        switch account.symbol {
-        case "leaf": return scheme == .dark ? .cyan : .indigo
-        case "creditcard": return scheme == .dark ? .orange : .brown
-        default: return scheme == .dark ? .seafoam : .lagoon
+        switch account.kind {
+        case .savings: return scheme == .dark ? .cyan : .indigo
+        case .creditCard: return scheme == .dark ? .orange : .brown
+        case .current: return scheme == .dark ? .seafoam : .lagoon
         }
     }
 
@@ -106,5 +106,29 @@ struct AccountDetail: View {
         .background(Color.page)
         .navigationTitle("Account details")
         .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+extension Account {
+    var type: String {
+        switch kind {
+        case .current: "Current Account"
+        case .savings: "Savings Account"
+        case .creditCard: "Credit Card"
+        }
+    }
+
+    var symbol: String {
+        switch kind {
+        case .current: "banknote"
+        case .savings: "leaf"
+        case .creditCard: "creditcard"
+        }
+    }
+
+    var amount: String { Self.sterling(balance) }
+
+    static func sterling(_ value: Decimal) -> String {
+        value.formatted(.currency(code: "GBP").locale(Locale(identifier: "en_GB")))
     }
 }
