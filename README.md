@@ -1,18 +1,32 @@
 # Cove
 
-Clone app for Banking services
+A SwiftUI retail banking demo for iPhone, built with AI assistance. It uses mock sign-in, public customer profiles and local accounts.
 
 ## Run
 
-Open Cove. xcodeproj in Xcode 27.2, select the Cove scheme and an iPhone simulator running iOS 17 or later, then press Command-R. Tap **Fill demo credentials**, then **Log in**, or enter **testuser** and **Password123**. Never enter real credentials. Press Command-U for five offline unit tests and one UI test covering login, tab switching and logout.
+Open **Cove.xcodeproj** in Xcode 27.2, select the **Cove** scheme and an iPhone simulator running iOS 17 or later, then press **⌘R**. Keep the adjacent **CoveCore** folder in place. It is a local Swift package with no third-party dependencies.
 
-## Design
+Sign in with **testuser** and **Password123**, or tap **Choose demo user** and choose a profile. The login accepts case-insensitive API usernames and numeric IDs. Never enter real credentials. Only the public directory is requested. The app sends no password and saves no session.
 
-- The system launch storyboard displays the wordmark until SwiftUI is ready. Login validation is a pure function. Login fields stay local to the view and the session lasts until logout or process termination.
-- SwiftUI owns navigation through TabView and NavigationStack. A single main-actor observable view model drives Home and Profile. Its lifetime follows the signed-in tab container. Loading once here avoids a request on every tab switch.
-- CustomerService separates the model from transport. UsersAPI uses URLSession and async/await to GET https://jsonplaceholder.typicode.com/users, checks the HTTP status and selects the first decoded customer. An actor fake supplies deterministic results and counts calls in tests. No third-party dependencies are needed.
-- Local accounts use Decimal and Indian rupee formatting (INR, en_IN). Only the final four digits are stored. Tap a row for details, pull down on Home to refresh or use Retry after failure. Log out from Profile.
+Home shows the selected customer and three sample accounts. Tap an account for details or the eye to hide balances. Pull down to refresh. If the directory is unavailable, use testuser to explore the accounts and tap Retry when online. Log out from Profile.
 
-## Limits
+## Clean Architecture with MVVM
 
-Portrait iPhone demo. Credentials are public constants. The public profile is unrelated to the login. There is no real authentication, persistent session, transaction processing or offline customer cache. Payments and Cards are placeholders. A failed refresh replaces the customer panel with an error while sample accounts remain visible.
+| Component | Responsibility and rationale |
+|---|---|
+| [CoveDomain](CoveCore/Sources/CoveDomain) | Defines entities, repository protocols and the SignIn, LoadCustomers and GetAccountSummary use cases. This module depends only on Foundation, so business rules can run without SwiftUI or HTTP. |
+| [CoveData](CoveCore/Sources/CoveData) | Implements the domain protocols. UsersAPI uses URLSession with async/await for GET [/users](https://jsonplaceholder.typicode.com/users). It checks the response and maps JSON into customers. SampleAccounts supplies local GBP balances. |
+| [Presentation](Cove/Presentation) | SwiftUI renders SessionViewModel on the main actor. One observable directory per window avoids refetching when TabView switches screens. NavigationStack keeps account details inside Home. |
+| [App](Cove/App) | Connects implementations to use cases with initializer injection. The Debug build supports deterministic UI fixtures. The system launch storyboard has no timed delay. |
+
+The current and savings accounts total **£18,000.00**. The credit card balance is displayed separately. Decimal arithmetic avoids binary rounding errors. Only the last four digits of each sample account are stored.
+
+## Verify
+
+- Press **⌘U** on the Cove scheme to run 11 XCTest unit tests and two UI tests. They cover login, failure recovery, logout, account details, privacy, tab selection and request reuse.
+- From the repository root, run `swift test --package-path CoveCore` for four offline request and decoding tests. They use an injected transport.
+- See the [requirements checklist](CHECKLIST.md) for manual checks.
+
+## Limitations
+
+All profiles share the same sample accounts and password. Payments and Cards are placeholders. The public API can be unavailable. This is a portrait iPhone demo. Physical devices need a signing team and a unique bundle identifier.
